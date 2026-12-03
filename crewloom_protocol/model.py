@@ -11,13 +11,19 @@ REQUIRED_FIELDS = (
     "owner",
 )
 
-# Optional fields defined by this format (see SPEC.md).
+# Optional fields defined by format 1.
 OPTIONAL_FIELDS = ("format", "status", "check")
 
-SUPPORTED_FORMATS = (1,)
+# Optional fields defined by format 2 (draft). Only interpreted when format >= 2.
+V2_FIELDS = ("includes", "phases", "routing", "checks")
+
+SUPPORTED_FORMATS = (1, 2)
 
 # The status words Crewloom's Brain/ARTIFACT_INDEX.md uses.
 STATUS_VALUES = ("planned", "written-not-wired", "written-advisory", "active")
+
+# Kinds of thing a format 2 protocol can include.
+INCLUDE_KINDS = ("skills", "tools", "plugins", "protocols")
 
 
 @dataclass(frozen=True)
@@ -32,6 +38,11 @@ class Protocol:
     format: int = 1
     status: str = ""
     check: str = ""
+    # format 2 (empty for format 1 protocols):
+    includes: dict = field(default_factory=dict)   # kind -> tuple of names
+    phases: tuple = ()                             # ((id, description), ...)
+    routing: dict = field(default_factory=dict)    # match, exclude: tuples; priority: int
+    checks: tuple = ()                             # ((label, command), ...)
     extra: dict = field(default_factory=dict)
 
     @property
@@ -55,4 +66,17 @@ class Protocol:
             d["status"] = self.status
         if self.check:
             d["check"] = self.check
+        if self.includes:
+            d["includes"] = {k: list(v) for k, v in self.includes.items()}
+        if self.phases:
+            d["phases"] = [{"id": i, "description": t} for i, t in self.phases]
+        if self.routing:
+            r = {"match": list(self.routing.get("match", ()))}
+            if self.routing.get("exclude"):
+                r["exclude"] = list(self.routing["exclude"])
+            if "priority" in self.routing:
+                r["priority"] = self.routing["priority"]
+            d["routing"] = r
+        if self.checks:
+            d["checks"] = [{"label": a, "command": b} for a, b in self.checks]
         return d
