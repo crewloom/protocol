@@ -1,0 +1,13 @@
+{
+  "valid/minimal.md": {"result": "ok"},
+  "valid/with-optional-fields.md": {"result": "ok"},
+  "valid/multiline-step.md": {"result": "ok"},
+  "invalid/missing-exit.md": {"result": "parse_error", "contains": "exit"},
+  "invalid/bad-name.md": {"result": "incomplete", "contains": "kebab-case"},
+  "invalid/one-step.md": {"result": "incomplete", "contains": "one step"},
+  "invalid/unknown-status.md": {"result": "incomplete", "contains": "unknown status"},
+  "invalid/unsupported-format.md": {"result": "incomplete", "contains": "unsupported format"},
+  "invalid/duplicate-field.md": {"result": "parse_error", "contains": "duplicate"},
+  "invalid/steps-not-numbered.md": {"result": "parse_error", "contains": "numbered"},
+  "invalid/no-block.md": {"result": "parse_error", "contains": "no fenced block"}
+}
