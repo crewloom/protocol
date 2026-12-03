@@ -1,6 +1,6 @@
-# Crewloom Protocol Format, version 1 (draft)
+# Crewloom Protocol Format, version 1 (draft) and version 2 (proposed draft)
 
-Status: draft. Version 1 describes what Crewloom's own documents define today, tightened where they were silent. The keywords MUST, SHOULD and MAY are used as in RFC 2119.
+Status: draft. Section 8 proposes format 2 and is not yet reviewed or released. Version 1 describes what Crewloom's own documents define today, tightened where they were silent. The keywords MUST, SHOULD and MAY are used as in RFC 2119.
 
 Sources: `Brain/ARTIFACT_TAXONOMY.md` (draft v0.1) and `Brain/ARTIFACT_INDEX.md` in https://github.com/crewloom/crewloom. If they change, this spec is updated; where they differ, this spec says so in section 7.
 
@@ -55,7 +55,7 @@ A protocol is **complete** when: the format is supported; all seven core fields 
 
 ## 6. Versioning
 
-The format version is an integer. Compatible additions (new optional fields) do not change it. A change that makes a previously complete protocol incomplete, or changes a field's meaning, raises it. See `CHANGELOG.md`. The conformance suite in `conformance/` states which files a version-1 parser accepts and rejects; `schema/protocol.schema.json` describes the JSON form (`Protocol.to_dict()`).
+The format version is an integer. A file says which version it uses with `format:`; absent means 1. Format 2 is a strict superset of format 1: every complete format 1 file means the same thing under a format 2 parser. A format 1 parser rejects `format: 2` files (rule in section 3), which is how old tools fail loudly instead of ignoring new fields. A change that makes a previously complete protocol incomplete, or changes a field's meaning, raises it. See `CHANGELOG.md`. The conformance suite in `conformance/` states which files a version-1 parser accepts and rejects; `schema/protocol.schema.json` describes the JSON form (`Protocol.to_dict()`).
 
 ## 7. Relation to CPS-1 (extended profile)
 
@@ -72,3 +72,59 @@ Mapping of the five public CPS-1 parts to the core:
 | Sovereign Owner | `owner` |
 
 `name` and `enforced_by` exist only in the core. A CPS-1 protocol that has the five parts plus a name and an `enforced_by` statement is a valid core protocol. This mapping is by meaning of the public descriptions; it has not been checked against the CPS-1 implementation.
+
+## 8. Format 2 (proposed draft): composition, phases, routing, checks
+
+Format 2 is for protocols that are bigger than a list of steps: a protocol that bundles skills, tools, plugins and other protocols, works in named phases starting with intake, says which requests it handles, and has more than one exit check. A file opts in with `format: 2`. Under `format: 1` the four fields below are not interpreted; they are kept as plain extra fields (section 3), so format 1 files keep their meaning.
+
+All seven core fields stay required and mean the same thing.
+
+### 8.1 `includes`: what the protocol is built from
+
+```
+includes:
+  skills:    literature-review, statistics-check
+  tools:     web-search
+  plugins:   some-plugin
+  protocols: citation-check
+```
+
+Kinds are `skills`, `tools`, `plugins`, `protocols`. Names are kebab-case. `includes` declares what the protocol may use; it does not install anything or prove the names exist. A steps line MAY refer to an included item as `{skill:name}`, `{tool:name}`, `{plugin:name}` or `{protocol:name}`; a reference to something not listed in `includes` makes the protocol incomplete. A protocol MUST NOT include itself, and a set of protocols MUST NOT include each other in a cycle. `validate_composition` checks both, and checks names against lists of known skills, tools and plugins when the caller passes them. A protocol included by another runs to its own exit condition as part of the step that references it.
+
+### 8.2 `phases`: a fixed way of proceeding
+
+```
+phases:
+  1. intake: Understand what the user wants before any searching.
+  2. gather: Find sources.
+```
+
+When `phases` is declared: the first phase MUST be `intake`; every step MUST start with a `[phase-id]` tag naming a declared phase; steps MUST appear in phase order; the `intake` phase MUST have at least one step. This is what stops improvised work: nothing in a later phase can come before the intake step in the file. Without `phases`, `[tag]` prefixes are an error.
+
+### 8.3 `routing`: how a request selects a protocol
+
+```
+routing:
+  match:     scientific research, literature review
+  exclude:   write code
+  priority:  5
+```
+
+`match` (at least one phrase) lists phrases that make the protocol a candidate; `exclude` lists phrases that rule it out; `priority` (default 0) breaks ties. The reference router (`route`, `select_protocol`) does case-insensitive substring matching, ranks by priority then number of matched phrases, and returns no choice when the top two tie, so the caller can ask the user. Keyword matching is a floor, not intent understanding. A smarter router, including a model, MAY pick candidates, but the choice among protocols SHOULD still go through the declared `routing` so it can be inspected.
+
+### 8.4 `checks`: more than one exit check
+
+```
+checks:
+  citations: python3 scripts/citation_check.py draft.md
+```
+
+Labeled commands, each tested like `check` (section 5): exit code 0 means it holds, nothing runs unless the caller asks (`run_checks`, which runs `check` then each `checks` entry and stops at the first failure). Labels are unique.
+
+### 8.5 What format 2 does not do
+
+It does not run phases, call tools or choose models; it describes and validates. It does not guarantee a protocol is followed; `enforced_by` and the checks say how it is enforced. The JSON Schema covers form; ordering, tag and reference rules are enforced by `check_protocol`.
+
+### 8.6 Open design questions
+
+See `docs/FORMAT2-QUESTIONS.md`.

@@ -1,6 +1,6 @@
 import re
 
-from .model import Protocol, REQUIRED_FIELDS, OPTIONAL_FIELDS
+from .model import Protocol, REQUIRED_FIELDS, OPTIONAL_FIELDS, V2_FIELDS
 
 
 class ProtocolParseError(ValueError):
@@ -10,6 +10,8 @@ class ProtocolParseError(ValueError):
 _FENCE = re.compile(r"```[^\n]*\n(.*?)```", re.S)
 _KEY = re.compile(r"^([a-z_]+):\s*(.*)$")
 _STEP = re.compile(r"^\s*\d+\.\s+(.*)$")
+_SUBKEY = re.compile(r"^([a-z][a-z0-9_-]*):\s*(.*)$")
+_PHASE = re.compile(r"^\d+\.\s+([a-z][a-z0-9-]*):\s*(.*)$")
 
 
 def _find_block(text: str) -> str:
@@ -22,8 +24,70 @@ def _find_block(text: str) -> str:
     raise ProtocolParseError("no fenced block with a 'name:' field found")
 
 
+def _names(raw: str) -> tuple:
+    return tuple(n.strip() for n in raw.split(",") if n.strip())
+
+
+def _parse_includes(lines):
+    out = {}
+    for ln in lines:
+        m = _SUBKEY.match(ln)
+        if not m:
+            raise ProtocolParseError(f"includes: expected 'kind: name, name', got {ln!r}")
+        if m.group(1) in out:
+            raise ProtocolParseError(f"includes: duplicate kind {m.group(1)}")
+        out[m.group(1)] = _names(m.group(2))
+    return out
+
+
+def _parse_phases(lines):
+    phases = []
+    for ln in lines:
+        m = _PHASE.match(ln)
+        if m:
+            phases.append([m.group(1), m.group(2)])
+        elif phases and not re.match(r"^\d+\.", ln):
+            phases[-1][1] = (phases[-1][1] + " " + ln).strip()
+        else:
+            raise ProtocolParseError(f"phases: expected '1. id: description', got {ln!r}")
+    return tuple((i, t) for i, t in phases)
+
+
+def _parse_routing(lines):
+    out = {}
+    for ln in lines:
+        m = _SUBKEY.match(ln)
+        if not m:
+            raise ProtocolParseError(f"routing: expected 'key: value', got {ln!r}")
+        key, val = m.group(1), m.group(2)
+        if key in ("match", "exclude"):
+            out[key] = _names(val)
+        elif key == "priority":
+            if not val.strip().isdigit():
+                raise ProtocolParseError(f"routing: priority must be a non-negative integer, got {val!r}")
+            out["priority"] = int(val)
+        else:
+            raise ProtocolParseError(f"routing: unknown key {key!r}")
+    return out
+
+
+def _parse_checks(lines):
+    out = []
+    for ln in lines:
+        m = _SUBKEY.match(ln)
+        if not m or not m.group(2).strip():
+            raise ProtocolParseError(f"checks: expected 'label: command', got {ln!r}")
+        out.append((m.group(1), m.group(2).strip()))
+    return tuple(out)
+
+
 def parse_protocol(text: str) -> Protocol:
-    """Parse the fenced `name: ... owner:` block of a Protocol markdown file."""
+    """Parse the fenced `name: ... owner:` block of a Protocol markdown file.
+
+    Format 2 fields (includes, phases, routing, checks) are interpreted only
+    when the file says `format: 2`; in a format 1 file they are kept as plain
+    extra fields, so format 1 files mean the same thing they always did.
+    """
     block = _find_block(text)
     values: dict = {}
     key = None
@@ -65,7 +129,19 @@ def parse_protocol(text: str) -> Protocol:
             raise ProtocolParseError(f"format must be an integer, got {raw!r}")
         fmt = int(raw)
 
-    known = REQUIRED_FIELDS + OPTIONAL_FIELDS
+    v2 = {}
+    if fmt >= 2:
+        if "includes" in values:
+            v2["includes"] = _parse_includes(values["includes"])
+        if "phases" in values:
+            v2["phases"] = _parse_phases(values["phases"])
+        if "routing" in values:
+            v2["routing"] = _parse_routing(values["routing"])
+        if "checks" in values:
+            v2["checks"] = _parse_checks(values["checks"])
+        known = REQUIRED_FIELDS + OPTIONAL_FIELDS + V2_FIELDS
+    else:
+        known = REQUIRED_FIELDS + OPTIONAL_FIELDS
     extra = {k: one(k) for k in values if k not in known}
     return Protocol(
         name=one("name"),
@@ -79,4 +155,5 @@ def parse_protocol(text: str) -> Protocol:
         status=one("status") if "status" in values else "",
         check=one("check") if "check" in values else "",
         extra=extra,
+        **v2,
     )
