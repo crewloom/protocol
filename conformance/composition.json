@@ -1,0 +1,61 @@
+{
+  "sets": {
+    "ok": {
+      "files": [
+        "research-example.md",
+        "sources-check.md"
+      ],
+      "problems_contain": []
+    },
+    "cycle": {
+      "files": [
+        "loop-a.md",
+        "loop-b.md"
+      ],
+      "problems_contain": [
+        "include cycle"
+      ]
+    },
+    "missing-child": {
+      "files": [
+        "missing-child.md"
+      ],
+      "problems_contain": [
+        "unknown protocol"
+      ]
+    }
+  },
+  "routing": {
+    "files": [
+      "research-example.md",
+      "sources-check.md",
+      "other-topic.md"
+    ],
+    "cases": [
+      {
+        "request": "Please do a literature review on sleep and memory",
+        "selected": "research-example"
+      },
+      {
+        "request": "debug this crash",
+        "selected": "other-topic"
+      },
+      {
+        "request": "research why the build crashes, then fix a bug",
+        "selected": "research-example"
+      },
+      {
+        "request": "what is the weather",
+        "selected": null
+      },
+      {
+        "request": "verify citations in my draft",
+        "selected": "sources-check"
+      },
+      {
+        "request": "verify citations and debug the loader",
+        "selected": null
+      }
+    ]
+  }
+}
