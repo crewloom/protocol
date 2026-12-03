@@ -2,7 +2,9 @@
 
 ## One line
 
-**A protocol is a fixed way of doing a kind of work: it starts when a request arrives, goes through set steps, and is done only when a check says so.**
+**A protocol is a fixed way of proceeding: it starts when a request arrives, follows set steps in a set order, and is done only when a check says so.**
+
+Think of a meeting protocol: how to dress, how to sit, how to behave, in what order. Nobody improvises it. The same applies to work: a scientific-research protocol first understands the idea, then follows research patterns like a specialized person or a team that splits the tasks, then executes.
 
 ## Why
 
@@ -34,7 +36,7 @@ See `examples/simplest.md`. Eight lines, format 1, no optional fields.
 
 ## Two examples
 
-- `examples/build-a-crm.md` (format 2): someone asks for "a CRM". Phases: intake, discover (search existing open-source work the same way each time), vet (check it against written architecture criteria), build (extend the best fit, or build from scratch with a clean architecture if nothing fits), verify. The result is better than the request, not only better ordered, because the way of working is fixed. Generic illustration with placeholder names, not a real Crewloom protocol.
+- `examples/build-a-crm.md` (format 2): someone asks for "a CRM". Phases: intake, discover (optional: search existing open-source work the same way each time), vet (optional: check it against written architecture criteria), build (extend the best fit, or build from scratch with a clean architecture if nothing fits), verify. The result is better than the request, not only better ordered, because the way of working is fixed. Discover and vet are choices this protocol makes, not part of every protocol; a protocol can simply run its steps. Generic illustration with placeholder names, not a real Crewloom protocol.
 - `examples/scientific-research.md` (format 2): intake, then fixed research phases, using the skills and tools it lists.
 
 ## What is core and what could go
