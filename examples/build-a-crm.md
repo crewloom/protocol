@@ -9,8 +9,8 @@ routing:
   match:     crm, customer tracking, customer relationship
 phases:
   1. intake:   Understand what is really needed.
-  2. discover: Look for existing open-source work before writing anything.
-  3. vet:      Check what was found against written architecture criteria.
+  2. discover: (optional phase, this protocol chooses it) Look for existing open-source work before writing anything.
+  3. vet:      (optional phase, this protocol chooses it) Check what was found against written architecture criteria.
   4. build:    Extend the best fit, or build from scratch if nothing fits.
   5. verify:   Prove it works on the intake examples.
 steps:
@@ -28,4 +28,4 @@ enforced_by: advisory
 owner:       this file
 ```
 
-Illustrative example, not a real Crewloom protocol; the skill and tool names are placeholders. The point: the user asked for "a CRM", and the protocol makes the work look for what already exists, check it against fixed criteria, then extend or build properly, so the result is better than the request and not only better ordered. It uses the format 2 fields as they are: phases (with intake first), routing to select it, and `includes` for what it uses.
+Illustrative example, not a real Crewloom protocol; the skill and tool names are placeholders. Only intake is required by format 2; discover and vet are phases this protocol chooses, and many protocols have no discovery at all. The point: the user asked for "a CRM", and the protocol makes the work look for what already exists, check it against fixed criteria, then extend or build properly, so the result is better than the request and not only better ordered. It uses the format 2 fields as they are: phases (with intake first), routing to select it, and `includes` for what it uses.
