@@ -34,7 +34,7 @@ See `examples/simplest.md`. Eight lines, format 1, no optional fields.
 
 ## Two examples
 
-- `examples/build-a-crm.md`: someone asks for "a CRM". Without a protocol the result is whatever the model guesses. With it, the steps carry what a careful team adds unasked: intake questions, the jobs beyond the request (import, duplicates, history), data model first, a smallest working version, the usual missing pieces, tests on messy data, an honest handover. The result is better than the request, not only better ordered. This is a generic illustration, not a real Crewloom protocol.
+- `examples/build-a-crm.md` (format 2): someone asks for "a CRM". Phases: intake, discover (search existing open-source work the same way each time), vet (check it against written architecture criteria), build (extend the best fit, or build from scratch with a clean architecture if nothing fits), verify. The result is better than the request, not only better ordered, because the way of working is fixed. Generic illustration with placeholder names, not a real Crewloom protocol.
 - `examples/scientific-research.md` (format 2): intake, then fixed research phases, using the skills and tools it lists.
 
 ## What is core and what could go
