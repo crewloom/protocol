@@ -1,6 +1,6 @@
 import re
 
-from .model import Protocol, REQUIRED_FIELDS
+from .model import Protocol, REQUIRED_FIELDS, OPTIONAL_FIELDS
 
 
 class ProtocolParseError(ValueError):
@@ -13,12 +13,13 @@ _STEP = re.compile(r"^\s*\d+\.\s+(.*)$")
 
 
 def _find_block(text: str) -> str:
-    """Return the first fenced block that starts with a `name:` line."""
+    """Return the first fenced block that opens with a `key:` line and has a `name:` line."""
     for match in _FENCE.finditer(text):
         body = match.group(1)
-        if body.lstrip().startswith("name:"):
+        lines = [ln for ln in body.splitlines() if ln.strip()]
+        if lines and _KEY.match(lines[0]) and any(ln.startswith("name:") for ln in lines):
             return body
-    raise ProtocolParseError("no fenced block starting with 'name:' found")
+    raise ProtocolParseError("no fenced block with a 'name:' field found")
 
 
 def parse_protocol(text: str) -> Protocol:
@@ -57,7 +58,15 @@ def parse_protocol(text: str) -> Protocol:
     def one(k):
         return " ".join(values[k]).strip()
 
-    extra = {k: one(k) for k in values if k not in REQUIRED_FIELDS}
+    fmt = 1
+    if "format" in values:
+        raw = one("format")
+        if not raw.isdigit():
+            raise ProtocolParseError(f"format must be an integer, got {raw!r}")
+        fmt = int(raw)
+
+    known = REQUIRED_FIELDS + OPTIONAL_FIELDS
+    extra = {k: one(k) for k in values if k not in known}
     return Protocol(
         name=one("name"),
         trigger=one("trigger"),
@@ -66,5 +75,8 @@ def parse_protocol(text: str) -> Protocol:
         on_failure=one("on_failure"),
         enforced_by=one("enforced_by"),
         owner=one("owner"),
+        format=fmt,
+        status=one("status") if "status" in values else "",
+        check=one("check") if "check" in values else "",
         extra=extra,
     )

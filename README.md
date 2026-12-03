@@ -4,12 +4,16 @@ A small, dependency-free Python library and a written standard for one idea from
 
 A Protocol is a mandatory, ordered procedure for an AI agent. It has a trigger, numbered steps, an exit condition you can check with a command or a schema, a failure rule, and one file that owns it. It sits next to Skills, Rules, Roles and Tools, and is defined by what it does, not by its name.
 
-Status: **draft v0.1**. The definition comes from Crewloom's `Brain/ARTIFACT_TAXONOMY.md`, which is itself marked draft and pending operator review. This library reads and checks that format. It does not run protocols and does not enforce them.
+Status: **draft**, format version 1 (see `SPEC.md`, `CHANGELOG.md`). Nothing is released or published. The definition comes from Crewloom's `Brain/ARTIFACT_TAXONOMY.md`, which is itself marked draft and pending operator review. This library reads and checks that format. It does not run protocols and does not enforce them.
 
 ## What is in this repo
 
 | Path | What it is |
 |---|---|
+| `SPEC.md` | The format, versioned: fields, what "complete" means, enforcement, relation to CPS-1 |
+| `schema/protocol.schema.json` | JSON Schema for the JSON form |
+| `conformance/` | Valid and invalid example files with expected results |
+| `docs/PRIOR_ART.md` | What else exists, with sources and what was not checked |
 | `docs/PROTOCOL.md` | What a Protocol is, how it differs from a Skill, Rule, Role and Tool, the template, and the status words |
 | `docs/PHILOSOPHY.md` | Why Crewloom separates these things, and what that does and does not claim |
 | `examples/sample-protocol.md` | A teaching sample, not a registered Crewloom protocol |
@@ -27,7 +31,9 @@ print(protocol.name, protocol.is_advisory)   # readme-check True
 print(check_protocol(protocol))              # [] means complete
 ```
 
-`check_protocol` tells you the protocol is complete (all seven fields, at least two steps, kebab-case name). It cannot tell you the protocol is followed.
+`check_protocol` tells you the protocol is complete (seven core fields, at least two steps, kebab-case name, supported format, known status). It cannot tell you the protocol is followed.
+
+If a protocol has a `check:` command, `run_check(protocol)` runs it (no shell) and reports whether the exit condition holds. It runs code from the file, so only call it on files you trust; nothing runs it automatically.
 
 ## Not included
 
