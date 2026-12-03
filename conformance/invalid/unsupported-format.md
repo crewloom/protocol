@@ -1,5 +1,5 @@
 ```
-format:      2
+format:      99
 name:        future-format
 trigger:     t
 steps:
