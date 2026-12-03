@@ -1,0 +1,37 @@
+# Crewloom Protocol
+
+A small, dependency-free Python library and a written standard for one idea from [Crewloom](https://github.com/crewloom): the **Protocol**.
+
+A Protocol is a mandatory, ordered procedure for an AI agent. It has a trigger, numbered steps, an exit condition you can check with a command or a schema, a failure rule, and one file that owns it. It sits next to Skills, Rules, Roles and Tools, and is defined by what it does, not by its name.
+
+Status: **draft v0.1**. The definition comes from Crewloom's `Brain/ARTIFACT_TAXONOMY.md`, which is itself marked draft and pending operator review. This library reads and checks that format. It does not run protocols and does not enforce them.
+
+## What is in this repo
+
+| Path | What it is |
+|---|---|
+| `docs/PROTOCOL.md` | What a Protocol is, how it differs from a Skill, Rule, Role and Tool, the template, and the status words |
+| `docs/PHILOSOPHY.md` | Why Crewloom separates these things, and what that does and does not claim |
+| `examples/sample-protocol.md` | A teaching sample, not a registered Crewloom protocol |
+| `crewloom_protocol/` | Parser and completeness check, standard library only |
+| `tests/` | Unit tests (`python3 -m unittest discover -s tests`) |
+
+## Use
+
+```python
+from crewloom_protocol import parse_protocol, check_protocol
+
+text = open("examples/sample-protocol.md", encoding="utf-8").read()
+protocol = parse_protocol(text)
+print(protocol.name, protocol.is_advisory)   # readme-check True
+print(check_protocol(protocol))              # [] means complete
+```
+
+`check_protocol` tells you the protocol is complete (all seven fields, at least two steps, kebab-case name). It cannot tell you the protocol is followed.
+
+## Not included
+
+- No runner or gate engine. This library reads and checks protocol files only.
+- No npm or PyPI package. Nothing is published.
+
+License: Apache-2.0, same as Crewloom core.
