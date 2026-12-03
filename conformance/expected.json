@@ -1,13 +1,87 @@
 {
-  "valid/minimal.md": {"result": "ok"},
-  "valid/with-optional-fields.md": {"result": "ok"},
-  "valid/multiline-step.md": {"result": "ok"},
-  "invalid/missing-exit.md": {"result": "parse_error", "contains": "exit"},
-  "invalid/bad-name.md": {"result": "incomplete", "contains": "kebab-case"},
-  "invalid/one-step.md": {"result": "incomplete", "contains": "one step"},
-  "invalid/unknown-status.md": {"result": "incomplete", "contains": "unknown status"},
-  "invalid/unsupported-format.md": {"result": "incomplete", "contains": "unsupported format"},
-  "invalid/duplicate-field.md": {"result": "parse_error", "contains": "duplicate"},
-  "invalid/steps-not-numbered.md": {"result": "parse_error", "contains": "numbered"},
-  "invalid/no-block.md": {"result": "parse_error", "contains": "no fenced block"}
+  "valid/minimal.md": {
+    "result": "ok"
+  },
+  "valid/with-optional-fields.md": {
+    "result": "ok"
+  },
+  "valid/multiline-step.md": {
+    "result": "ok"
+  },
+  "invalid/missing-exit.md": {
+    "result": "parse_error",
+    "contains": "exit"
+  },
+  "invalid/bad-name.md": {
+    "result": "incomplete",
+    "contains": "kebab-case",
+    "schema": "rejects"
+  },
+  "invalid/one-step.md": {
+    "result": "incomplete",
+    "contains": "one step",
+    "schema": "rejects"
+  },
+  "invalid/unknown-status.md": {
+    "result": "incomplete",
+    "contains": "unknown status",
+    "schema": "rejects"
+  },
+  "invalid/unsupported-format.md": {
+    "result": "incomplete",
+    "contains": "unsupported format",
+    "schema": "rejects"
+  },
+  "invalid/duplicate-field.md": {
+    "result": "parse_error",
+    "contains": "duplicate"
+  },
+  "invalid/steps-not-numbered.md": {
+    "result": "parse_error",
+    "contains": "numbered"
+  },
+  "invalid/no-block.md": {
+    "result": "parse_error",
+    "contains": "no fenced block"
+  },
+  "valid/v2-research.md": {
+    "result": "ok"
+  },
+  "valid/v2-format1-ignores-v2-fields.md": {
+    "result": "ok"
+  },
+  "invalid/v2-phases-no-intake.md": {
+    "result": "incomplete",
+    "contains": "must be 'intake'"
+  },
+  "invalid/v2-step-unknown-phase.md": {
+    "result": "incomplete",
+    "contains": "unknown phase"
+  },
+  "invalid/v2-step-untagged.md": {
+    "result": "incomplete",
+    "contains": "untagged step"
+  },
+  "invalid/v2-reference-not-included.md": {
+    "result": "incomplete",
+    "contains": "not in includes"
+  },
+  "invalid/v2-unknown-include-kind.md": {
+    "result": "incomplete",
+    "contains": "unknown include kind",
+    "schema": "rejects"
+  },
+  "invalid/v2-routing-empty-match.md": {
+    "result": "incomplete",
+    "contains": "match phrase",
+    "schema": "rejects"
+  },
+  "invalid/v2-phases-out-of-order.md": {
+    "result": "incomplete",
+    "contains": "after a later phase"
+  },
+  "invalid/v2-bad-priority.md": {
+    "result": "parse_error",
+    "contains": "priority"
+  }
 }
