@@ -1,0 +1,35 @@
+import shlex
+import subprocess
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class CheckResult:
+    ran: bool
+    ok: bool
+    exit_code: int
+    output_tail: str
+
+
+def run_check(protocol, cwd=None, timeout=60):
+    """Run the protocol's `check` command and report whether its exit condition holds.
+
+    This EXECUTES the command written in the protocol file, with the caller's
+    privileges. Nothing in this library calls it automatically: parsing and
+    `check_protocol` never run commands. Only call it on protocol files you trust.
+
+    The command is split with shlex and run without a shell, so pipes,
+    redirects and `&&` are not interpreted. Exit code 0 means the exit
+    condition holds. A protocol with no `check` returns ran=False, ok=False.
+    """
+    if not protocol.check.strip():
+        return CheckResult(False, False, -1, "no check declared")
+    try:
+        argv = shlex.split(protocol.check)
+        done = subprocess.run(
+            argv, cwd=cwd, capture_output=True, text=True, timeout=timeout
+        )
+    except (OSError, subprocess.TimeoutExpired, ValueError) as err:
+        return CheckResult(True, False, -1, f"{type(err).__name__}: {err}")
+    out = (done.stdout + done.stderr)[-500:]
+    return CheckResult(True, done.returncode == 0, done.returncode, out)
