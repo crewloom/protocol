@@ -19,8 +19,18 @@ EXPECTED = json.loads((CONF / "expected.json").read_text(encoding="utf-8"))
 SCHEMA = json.loads((ROOT / "schema" / "protocol.schema.json").read_text(encoding="utf-8"))
 
 
-def schema_errors(value, schema):
-    """Tiny validator for the subset of JSON Schema used by protocol.schema.json."""
+def schema_errors(value, schema, root=None):
+    """Small validator for the subset of JSON Schema used by protocol.schema.json."""
+    root = root or schema
+    if schema is True:
+        return []
+    if schema is False:
+        return ["not allowed"]
+    if "$ref" in schema:
+        node = root
+        for part in schema["$ref"].lstrip("#/").split("/"):
+            node = node[part]
+        return schema_errors(value, node, root)
     errs = []
     t = schema.get("type")
     if t == "object":
@@ -34,14 +44,14 @@ def schema_errors(value, schema):
             errs += [f"unexpected {k}" for k in value if k not in props]
         for k, v in value.items():
             if k in props:
-                errs += [f"{k}: {e}" for e in schema_errors(v, props[k])]
+                errs += [f"{k}: {e}" for e in schema_errors(v, props[k], root)]
     elif t == "array":
         if not isinstance(value, list):
             return ["not an array"]
         if len(value) < schema.get("minItems", 0):
             errs.append("too few items")
         for item in value:
-            errs += schema_errors(item, schema["items"])
+            errs += schema_errors(item, schema["items"], root)
     elif t == "string":
         if not isinstance(value, str):
             return ["not a string"]
@@ -52,8 +62,18 @@ def schema_errors(value, schema):
     elif t == "integer":
         if not isinstance(value, int) or isinstance(value, bool):
             return ["not an integer"]
+        if value < schema.get("minimum", value):
+            errs.append("below minimum")
     if "enum" in schema and value not in schema["enum"]:
         errs.append("not in enum")
+    if "const" in schema and value != schema["const"]:
+        errs.append("not const")
+    for sub in schema.get("allOf", []):
+        cond = sub.get("if")
+        if cond is None:
+            errs += schema_errors(value, sub, root)
+        elif not schema_errors(value, cond, root):
+            errs += schema_errors(value, sub.get("then", True), root)
     return errs
 
 
@@ -87,13 +107,19 @@ class ConformanceTests(unittest.TestCase):
                     self.assertIn(want["contains"], detail)
 
     def test_schema_agrees_with_library(self):
+        """The schema covers form only. A complete protocol must pass it; the
+        cases marked "schema": "rejects" must fail it. Rules the schema cannot
+        express (phase order, step references) are checked by check_protocol."""
         for path, want in EXPECTED.items():
             if want["result"] == "parse_error":
                 continue
             with self.subTest(path):
                 _, _, proto = evaluate(path)
                 errs = schema_errors(proto.to_dict(), SCHEMA)
-                self.assertEqual(not errs, want["result"] == "ok", errs)
+                if want["result"] == "ok":
+                    self.assertEqual(errs, [])
+                if want.get("schema") == "rejects":
+                    self.assertTrue(errs)
 
     def test_schema_required_matches_core_fields(self):
         self.assertEqual(tuple(SCHEMA["required"]), REQUIRED_FIELDS)
