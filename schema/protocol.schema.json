@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Crewloom Protocol (format 1)",
-  "description": "JSON form of a Protocol, as produced by Protocol.to_dict(). See SPEC.md.",
+  "title": "Crewloom Protocol (formats 1 and 2)",
+  "description": "JSON form of a Protocol, as produced by Protocol.to_dict(). Format 2 fields are only allowed when format is 2. See SPEC.md.",
   "type": "object",
   "required": ["name", "trigger", "steps", "exit", "on_failure", "enforced_by", "owner"],
   "properties": {
-    "format": { "type": "integer", "enum": [1] },
+    "format": { "type": "integer", "enum": [1, 2] },
     "name": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
     "trigger": { "type": "string", "minLength": 1 },
     "steps": {
@@ -21,7 +21,72 @@
       "type": "string",
       "enum": ["planned", "written-not-wired", "written-advisory", "active"]
     },
-    "check": { "type": "string", "minLength": 1 }
+    "check": { "type": "string", "minLength": 1 },
+    "includes": {
+      "type": "object",
+      "properties": {
+        "skills": { "$ref": "#/$defs/names" },
+        "tools": { "$ref": "#/$defs/names" },
+        "plugins": { "$ref": "#/$defs/names" },
+        "protocols": { "$ref": "#/$defs/names" }
+      },
+      "additionalProperties": false
+    },
+    "phases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "description"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+          "description": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "routing": {
+      "type": "object",
+      "required": ["match"],
+      "properties": {
+        "match": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "exclude": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "priority": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["label", "command"],
+        "properties": {
+          "label": { "type": "string", "minLength": 1 },
+          "command": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    }
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": { "properties": { "format": { "const": 1 } }, "required": ["format"] },
+      "then": {
+        "properties": {
+          "includes": false,
+          "phases": false,
+          "routing": false,
+          "checks": false
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "names": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" }
+    }
+  }
 }
