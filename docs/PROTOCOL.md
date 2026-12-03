@@ -32,7 +32,7 @@ enforced_by: <Guard / Hook / CI that checks it, or "advisory">
 owner:       <the one file that holds it>
 ```
 
-This library parses and checks exactly this block (see `examples/sample-protocol.md`).
+This library parses and checks this block, plus the optional `format`, `status` and `check` fields (see `SPEC.md` and `examples/sample-protocol.md`).
 
 ## Status words
 
@@ -49,7 +49,9 @@ A protocol is not called "enforced" until the check that enforces it exists and 
 
 From `Brain/ARTIFACT_INDEX.md`, as read on 2026-12-03: release, post-push-ci-verification, model-escalation, execution-pipeline, skill-vetting, open-source-vetting, contradiction-adjudication, strategic-decision, sovereign-patent-invention. Their status and enforcement differ; read the index for each one's current state rather than this list.
 
-## Known differences in Crewloom's own documents
+## Core and CPS-1
 
-- The taxonomy template has seven fields. Crewloom's public blog post on the "Protocol Standard (CPS-1)" names five required parts (trigger, ordered pipeline, deterministic exit condition, failure remediation, owner file). The five are the same ideas as the seven minus `name` and `enforced_by`. The post also says CPS-1 is defined in a TypeScript file in a private repository, which this repo does not read. How CPS-1 and the taxonomy template relate is not stated in either public source.
+The seven-field template is the core. CPS-1, described in Crewloom's public blog post, is an extended profile of it. The full statement and the field mapping are in [`SPEC.md`](../SPEC.md) section 7.
+
 - The blog post's table gives the example "Feature Engineering Protocol (FEP)". It does not appear in `ARTIFACT_INDEX.md`.
+- Prior art: see [`PRIOR_ART.md`](PRIOR_ART.md).
