@@ -2,6 +2,17 @@
 
 Format version and library version are separate. No release has been tagged or published.
 
+## 0.3.0 (unreleased, proposed)
+
+Format 2 (draft). Format 1 files keep their meaning.
+
+- `SPEC.md` section 8: `includes` (skills, tools, plugins, protocols), `phases` with a required `intake` first phase, `routing`, `checks`.
+- Library: `validate_composition`, `route`, `select_protocol`, `run_checks`.
+- Schema: `format` may be 1 or 2; format 2 fields are rejected when `format` is 1.
+- Conformance: new `v2-*` fixtures, `conformance/composition/` and `composition.json`.
+- Changed fixture: `invalid/unsupported-format.md` now uses `format: 99`, because 2 is supported.
+- Added `examples/scientific-research.md` (illustrative sample) and `docs/FORMAT2-QUESTIONS.md`.
+
 ## 0.2.0 (unreleased)
 
 Format 1 (draft), first written spec.
